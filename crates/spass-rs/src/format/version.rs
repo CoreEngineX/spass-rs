@@ -38,6 +38,8 @@ pub enum SpassFormatVersion {
     /// complete real export (preamble, header, row widths, table
     /// boundaries). First seen 2026-08.
     V32,
+    /// Sentinel `"34"`, same 35 columns as V32.
+    V34,
 }
 
 /// Which decoder a version routes to. A future same-layout version extends
@@ -49,7 +51,7 @@ pub(crate) enum WireFamily {
     /// line 3. v30 only.
     V30Csv,
     /// 35-column semicolon + Base64 family served by the default schema
-    /// decoder: v31, v32, and every unknown sentinel.
+    /// decoder: v31, v32, v34, and every unknown sentinel.
     Schema35,
 }
 
@@ -92,6 +94,7 @@ impl SpassFormatVersion {
             "spass_export_v1" => Ok(DetectedVersion::Known(Self::V30)),
             "31" => Ok(DetectedVersion::Known(Self::V31)),
             "32" => Ok(DetectedVersion::Known(Self::V32)),
+            "34" => Ok(DetectedVersion::Known(Self::V34)),
             "" => Err(SpassError::Validation(
                 "Format version missing on line 1".to_string(),
             )),
@@ -103,7 +106,7 @@ impl SpassFormatVersion {
     pub(crate) fn wire_family(self) -> WireFamily {
         match self {
             Self::V30 => WireFamily::V30Csv,
-            Self::V31 | Self::V32 => WireFamily::Schema35,
+            Self::V31 | Self::V32 | Self::V34 => WireFamily::Schema35,
         }
     }
 
@@ -115,6 +118,7 @@ impl SpassFormatVersion {
             Self::V30 => "spass_export_v1",
             Self::V31 => "31",
             Self::V32 => "32",
+            Self::V34 => "34",
         }
     }
 }
@@ -172,6 +176,12 @@ mod tests {
     }
 
     #[test]
+    fn detect_v34() {
+        let d = data("34\ntrue;false;false;false\nfalse\nnext_table\n");
+        assert_eq!(expect_known(d), SpassFormatVersion::V34);
+    }
+
+    #[test]
     fn detect_unknown_version_returns_unknown_variant() {
         let d = data("33\nfoo\n");
         assert_eq!(expect_unknown(d), "33");
@@ -204,6 +214,7 @@ mod tests {
         assert_eq!(SpassFormatVersion::V30.wire_family(), WireFamily::V30Csv);
         assert_eq!(SpassFormatVersion::V31.wire_family(), WireFamily::Schema35);
         assert_eq!(SpassFormatVersion::V32.wire_family(), WireFamily::Schema35);
+        assert_eq!(SpassFormatVersion::V34.wire_family(), WireFamily::Schema35);
     }
 
     #[test]
@@ -212,6 +223,7 @@ mod tests {
             SpassFormatVersion::V30,
             SpassFormatVersion::V31,
             SpassFormatVersion::V32,
+            SpassFormatVersion::V34,
         ] {
             let text = format!("{}\nrest\n", v.sentinel_str());
             assert_eq!(expect_known(data(&text)), v);

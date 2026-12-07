@@ -1,4 +1,4 @@
-//! The 35-column family (v31, v32 and every unknown sentinel), decoded in place.
+//! The 35-column family (v31, v32, v34 and every unknown sentinel), decoded in place.
 //!
 //! Semicolon-delimited rows after a `next_table` line, each cell Base64-encoded, with `&&&NULL&&&`
 //! for an absent value. The five kept columns are found by name in the header. Cells outside them

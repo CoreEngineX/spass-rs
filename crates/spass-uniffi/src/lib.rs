@@ -191,7 +191,7 @@ impl From<BestEffortReport> for FfiBestEffortReport {
 pub enum FfiVersionStatus {
     /// File's sentinel matched a known version.
     Known {
-        /// Which version was matched (`"V30"`, `"V31"`, or `"V32"`).
+        /// Which version was matched (`"V30"`, `"V31"`, `"V32"`, or `"V34"`).
         version: String,
     },
     /// File's sentinel was unrecognised; the schema parser extracted what
@@ -235,9 +235,27 @@ fn format_version_name(v: SpassFormatVersion) -> String {
         SpassFormatVersion::V30 => "V30",
         SpassFormatVersion::V31 => "V31",
         SpassFormatVersion::V32 => "V32",
+        SpassFormatVersion::V34 => "V34",
         // SpassFormatVersion is `#[non_exhaustive]`. Future variants get a
         // stringified placeholder so the Swift side at least sees something.
         _ => "Unknown",
     }
     .to_string()
+}
+
+#[cfg(test)]
+mod version_name_tests {
+    use super::*;
+
+    #[test]
+    fn every_known_version_has_a_name() {
+        for (version, name) in [
+            (SpassFormatVersion::V30, "V30"),
+            (SpassFormatVersion::V31, "V31"),
+            (SpassFormatVersion::V32, "V32"),
+            (SpassFormatVersion::V34, "V34"),
+        ] {
+            assert_eq!(format_version_name(version), name);
+        }
+    }
 }

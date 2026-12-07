@@ -225,6 +225,7 @@ mod tests {
             (SpassFormatVersion::V30, "V30"),
             (SpassFormatVersion::V31, "V31"),
             (SpassFormatVersion::V32, "V32"),
+            (SpassFormatVersion::V34, "V34"),
         ] {
             let decrypted = decrypt(&spass_file(
                 version,

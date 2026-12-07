@@ -324,6 +324,42 @@ fn sentinel_32_decrypts_as_known_v32() {
     }
 }
 
+#[test]
+fn v34_decrypts_as_known_with_the_same_entries_as_v32() {
+    let decrypt = |version| {
+        let blob = SpassGenerator::new(TEST_PASSWORD)
+            .with_version(version)
+            .with_salt([0x33; 20])
+            .with_iv([0x44; 16])
+            .entries(sample_entries())
+            .generate();
+        production_pipeline()
+            .decrypt_to_buffer(blob.as_bytes(), &password())
+            .unwrap()
+    };
+    let v32 = decrypt(SpassFormatVersion::V32);
+    let v34 = decrypt(SpassFormatVersion::V34);
+
+    assert!(
+        matches!(
+            v34.version_status,
+            VersionStatus::Known {
+                version: SpassFormatVersion::V34
+            }
+        ),
+        "expected Known V34, got {:?}",
+        v34.version_status
+    );
+    let fields = |entries: &EntryBuffer| {
+        rows(entries)
+            .into_iter()
+            .map(|r| [r.url, r.username, r.password, r.name, r.note])
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(v34.entries.len(), sample_entries().len());
+    assert_eq!(fields(&v34.entries), fields(&v32.entries));
+}
+
 /// Decrypts `blob` and asserts it came through as a strict `Known { V32 }`
 /// with every sample entry intact. Shared by the drift cases below, each of
 /// which perturbs the wire shape in a way a future Samsung bump plausibly

@@ -242,3 +242,20 @@ fn format_version_name(v: SpassFormatVersion) -> String {
     }
     .to_string()
 }
+
+#[cfg(test)]
+mod version_name_tests {
+    use super::*;
+
+    #[test]
+    fn every_known_version_has_a_name() {
+        for (version, name) in [
+            (SpassFormatVersion::V30, "V30"),
+            (SpassFormatVersion::V31, "V31"),
+            (SpassFormatVersion::V32, "V32"),
+            (SpassFormatVersion::V34, "V34"),
+        ] {
+            assert_eq!(format_version_name(version), name);
+        }
+    }
+}

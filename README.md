@@ -11,7 +11,7 @@ Samsung Pass only exports passwords as encrypted `.spass` files that restore on 
 ## Features
 
 - AES-256-CBC decryption with PBKDF2-HMAC-SHA256 (70,000 iterations)
-- Strict support for both known Samsung Pass plaintext formats: **V3.0** (`spass_export_v1` line-1 sentinel) and **V3.1** (`31` sentinel)
+- Known Samsung Pass plaintext versions: **V3.0** (`spass_export_v1` line-1 sentinel), **V3.1** (`31`), **V3.2** (`32`) and **V3.4** (`34`)
 - **One default parser for the 35-column family, best-effort for unknown versions** -- v31, v32, v34, and any unrecognised line-1 sentinel all go through a schema-driven parser that resolves the 5 required columns by name; unknown sentinels additionally surface a structured diagnostic for the contribution loop. See [Unknown / future versions](#unknown--future-versions) below.
 - CSV and JSON export
 - Interactive CLI with password prompting, progress bars, and coloured output
@@ -159,11 +159,12 @@ There is no hardware crypto path in wasm; throughput is lower than native but we
 | V3.0             | Known -- dedicated parser                           | `spass_export_v1` -- the literal Samsung writes |
 | V3.1             | Known -- default schema parser                      | `31` -- numeric                                 |
 | V3.2             | Known -- default schema parser (same layout as v31) | `32` -- numeric                                 |
+| V3.4             | Known -- default schema parser (same columns)       | `34` -- numeric                                 |
 | Future / unknown | Best-effort -- same schema parser                   | anything else (e.g. `33`) -- see below          |
 
 `SpassFormatVersion::detect()` in `crates/spass-rs/src/format/version.rs` reads the first newline-terminated line of decrypted plaintext and dispatches by wire family: v30 has its own decoder (`crates/spass-rs/src/entries/decode/v30.rs`); every 35-column version -- known or unknown -- goes through the one schema decoder at `crates/spass-rs/src/entries/decode/schema.rs`.
 
-Adding a future same-layout version means one new enum variant, one `detect()` arm, and one `wire_family()` line -- no parser code; consumers using the non-exhaustive enum will not break.
+A future same-layout version needs no parser code. It needs a `SpassFormatVersion` variant, the `detect()`, `wire_family()` and `sentinel_str()` arms, the testkit match, the name in `spass-uniffi` and the version union in the web app. The compiler does not find all of these: `detect()` and the `spass-uniffi` mapping both have a catch-all arm. Consumers of the non-exhaustive enum will not break.
 
 Note: historical versions of the in-tree testkit wrote the literal `30` for V3.0 fixtures. Real Samsung Pass V3.0 files write `spass_export_v1`. The library accepts the latter (matches real exports) and routes the former through the schema parser as an unknown sentinel. If you have an old test fixture, regenerate it from the current testkit.
 

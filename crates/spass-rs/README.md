@@ -2,7 +2,7 @@
 
 Core library for decrypting Samsung Pass (`.spass`) export files and converting them to portable formats.
 
-Supports Samsung Pass V3.0, V3.1 and V3.2. A decrypt returns every kept field in one buffer that is zeroed when it is dropped. Files using an unrecognised future version route to a schema-driven decoder that extracts what it can and surfaces a structured diagnostic for a "help us add support" loop.
+Supports Samsung Pass V3.0, V3.1, V3.2 and V3.4. A decrypt returns every kept field in one buffer that is zeroed when it is dropped. Files using an unrecognised future version route to a schema-driven decoder that extracts what it can and surfaces a structured diagnostic for a "help us add support" loop.
 
 Full docs and design rationale: [github.com/CoreEngineX/spass-rs](https://github.com/CoreEngineX/spass-rs).
 

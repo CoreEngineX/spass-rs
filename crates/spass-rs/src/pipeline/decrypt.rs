@@ -24,7 +24,7 @@ const UTF8_BOM: [u8; 3] = [0xEF, 0xBB, 0xBF];
 /// 5. Decrypt with AES-256-CBC, in place
 /// 6. Validate the decrypted size, then detect the version sentinel
 /// 7. Dispatch by wire family: v30 to its dedicated decoder (after the
-///    pinned marker check), everything else -- v31, v32, and unknown
+///    pinned marker check), everything else -- v31, v32, v34, and unknown
 ///    sentinels -- to the default schema decoder
 ///
 /// The pipeline returns a [`DecryptOutcome`] carrying every kept field in one

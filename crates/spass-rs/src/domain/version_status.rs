@@ -1,7 +1,7 @@
 //! Outcome wrapper + version-status discriminator returned by the decryption pipeline.
 //!
 //! Two paths land here. A file whose line-1 sentinel is in the version
-//! table (`"spass_export_v1"`, `"31"`, `"32"`) produces
+//! table (`"spass_export_v1"`, `"31"`, `"32"`, `"34"`) produces
 //! `VersionStatus::Known`. A file whose sentinel is unrecognised runs the
 //! same default schema parser as the known 35-column versions but produces
 //! `VersionStatus::BestEffort` carrying a [`BestEffortReport`] -- the same

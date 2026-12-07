@@ -271,12 +271,10 @@ impl SpassGenerator {
     fn build_plaintext(&self) -> String {
         match self.version {
             crate::format::SpassFormatVersion::V30 => self.build_plaintext_v30(),
-            // V32 is the same 35-column wire shape as V31; only the line-1
-            // sentinel differs, which build_plaintext_v31 derives from the
-            // selected version (or with_sentinel).
-            crate::format::SpassFormatVersion::V31 | crate::format::SpassFormatVersion::V32 => {
-                self.build_plaintext_v31()
-            }
+            // One 35-column shape; only the line-1 sentinel differs.
+            crate::format::SpassFormatVersion::V31
+            | crate::format::SpassFormatVersion::V32
+            | crate::format::SpassFormatVersion::V34 => self.build_plaintext_v31(),
         }
     }
 

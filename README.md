@@ -12,7 +12,7 @@ Samsung Pass only exports passwords as encrypted `.spass` files that restore on 
 
 - AES-256-CBC decryption with PBKDF2-HMAC-SHA256 (70,000 iterations)
 - Strict support for both known Samsung Pass plaintext formats: **V3.0** (`spass_export_v1` line-1 sentinel) and **V3.1** (`31` sentinel)
-- **One default parser for the 35-column family, best-effort for unknown versions** -- v31, v32, and any unrecognised line-1 sentinel all go through a schema-driven parser that resolves the 5 required columns by name; unknown sentinels additionally surface a structured diagnostic for the contribution loop. See [Unknown / future versions](#unknown--future-versions) below.
+- **One default parser for the 35-column family, best-effort for unknown versions** -- v31, v32, v34, and any unrecognised line-1 sentinel all go through a schema-driven parser that resolves the 5 required columns by name; unknown sentinels additionally surface a structured diagnostic for the contribution loop. See [Unknown / future versions](#unknown--future-versions) below.
 - CSV and JSON export
 - Interactive CLI with password prompting, progress bars, and coloured output
 - File inspection -- view `.spass` structure without decrypting
@@ -82,7 +82,7 @@ match outcome.version_status {
 
 `DecryptionPipeline::default()` uses the canonical `PBKDF2_ITERATIONS` constant (70 000). Pass `DecryptionPipeline::new(NonZeroU32::new(N).unwrap())` to test with a lower iteration count in benchmarks.
 
-`pipeline.decrypt_file(path, &password)` and `pipeline.decrypt_to_buffer(&bytes, &password)` return a `DecryptOutcome` carrying the entries and a `VersionStatus`. The entries are one `EntryBuffer`: every kept field in a single allocation, read through `len()`, `get(i)` and `iter()` as borrowed `EntryRef<'_>` views, and zeroed when it is dropped. It is not `Clone`, so the plaintext has one owner. `CsvExporter::write` and `JsonExporter::write` take the buffer directly. The `Known` arm fires on the recognised sentinels (v30, v31, v32); `BestEffort { report }` fires on an unrecognised version.
+`pipeline.decrypt_file(path, &password)` and `pipeline.decrypt_to_buffer(&bytes, &password)` return a `DecryptOutcome` carrying the entries and a `VersionStatus`. The entries are one `EntryBuffer`: every kept field in a single allocation, read through `len()`, `get(i)` and `iter()` as borrowed `EntryRef<'_>` views, and zeroed when it is dropped. It is not `Clone`, so the plaintext has one owner. `CsvExporter::write` and `JsonExporter::write` take the buffer directly. The `Known` arm fires on the recognised sentinels (v30, v31, v32, v34); `BestEffort { report }` fires on an unrecognised version.
 
 `decrypt_to_buffer` takes the file's bytes, not text: one leading UTF-8 byte order mark is skipped, and a file whose decoded size could pass the 100 MiB plaintext cap is refused before the Base64 step and before PBKDF2.
 
@@ -169,7 +169,7 @@ Note: historical versions of the in-tree testkit wrote the literal `30` for V3.0
 
 ## Unknown / future versions
 
-When Samsung ships a format we don't know yet, files route to the same schema decoder that serves v31/v32 (`crates/spass-rs/src/entries/decode/schema.rs`) -- just tagged `BestEffort` instead of `Known`. The decoder:
+When Samsung ships a format we don't know yet, files route to the same schema decoder that serves v31, v32 and v34 (`crates/spass-rs/src/entries/decode/schema.rs`) -- just tagged `BestEffort` instead of `Known`. The decoder:
 
 1. Reads the 35-column-shape header after the `next_table` marker.
 2. Walks the header looking for the 5 canonical column names it keeps (`origin_url`, `username_value`, `password_value`, `title`, `credential_memo`).
